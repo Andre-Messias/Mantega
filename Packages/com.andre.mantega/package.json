@@ -1,0 +1,40 @@
+{
+  "name": "com.andre.mantega",
+  "version": "0.1.0",
+  "displayName": "Mantega Library",
+  "description": "Library of tools for Unity.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.inputsystem": "1.19.0",
+    "com.unity.ugui": "2.0.0",
+    "com.unity.visualscripting": "1.9.1",
+    "com.unity.ai.inference": "2.6.1"
+  },
+  "samples": [
+    {
+      "displayName": "Core Examples",
+      "description": "Demonstrates LifecycleBehaviour and Reactive types (Syncable and Promise).",
+      "path": "Samples~/Core"
+    },
+    {
+      "displayName": "Drawer Examples",
+      "description": "Demonstrates interactive DrawingController and pixel-based TextureDrawer.",
+      "path": "Samples~/Drawer"
+    },
+    {
+      "displayName": "AI Examples",
+      "description": "Demonstrates the $P Point-Cloud Recognizer and SiameseRuneMatcher (requires an external ONNX ModelAsset).",
+      "path": "Samples~/AI"
+    },
+    {
+      "displayName": "RuneSystem Examples",
+      "description": "Demonstrates RuneGenerator, RuneMatcher, and sample Rune ScriptableObjects.",
+      "path": "Samples~/RuneSystem"
+    },
+    {
+      "displayName": "Stats Examples",
+      "description": "Demonstrates polymorphic Stat templates, StatObject, ControlledInt, and Primitive stats.",
+      "path": "Samples~/Stats"
+    }
+  ]
+}
