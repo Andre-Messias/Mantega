@@ -75,15 +75,15 @@ namespace Mantega.RuneSystem
     {
         public override void OnInspectorGUI()
         {
-            // Desenha todas as vari·veis padr„o (Inputs, Settings, Style...)
+            // Desenha todas as vari√°veis padr√£o (Inputs, Settings, Style...)
             DrawDefaultInspector();
 
             RuneGenerator generator = (RuneGenerator)target;
 
-            // Adiciona um espaÁo para o bot„o n„o ficar colado
+            // Adiciona um espa√ßo para o bot√£o n√£o ficar colado
             EditorGUILayout.Space(10);
 
-            // Cria o bot„o com altura personalizada para destaque
+            // Cria o bot√£o com altura personalizada para destaque
             if (GUILayout.Button("Bake Rune Now", GUILayout.Height(30)))
             {
                 generator.BakeRune();

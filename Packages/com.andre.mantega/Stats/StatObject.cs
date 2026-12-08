@@ -5,8 +5,10 @@ using UnityEngine;
 using UnityEditor;
 #endif
 
-[Serializable]
-public class StatObject
+namespace Mantega.Stats
+{
+    [Serializable]
+    public class StatObject
 {
     [SerializeField] private Stat _stat;
     [SerializeReference] private object _data;
@@ -50,38 +52,38 @@ public class StatObjectDrawer : PropertyDrawer
         position.y += EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
 
 
-        // Inicia a verificação de mudanças para o campo _stat
+        // Inicia a verificaÃ§Ã£o de mudanÃ§as para o campo _stat
         EditorGUI.BeginChangeCheck();
 
         // Desenha o campo _stat (o ScriptableObject)
         Rect statRect = new Rect(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
         EditorGUI.PropertyField(statRect, statProperty);
 
-        // Se o BeginChangeCheck detectar uma mudança, este bloco é executado
+        // Se o BeginChangeCheck detectar uma mudanÃ§a, este bloco Ã© executado
         if (EditorGUI.EndChangeCheck())
         {
-            // Obtém a nova referência do ScriptableObject
+            // ObtÃ©m a nova referÃªncia do ScriptableObject
             Stat newStat = statProperty.objectReferenceValue as Stat;
 
             if (newStat != null)
             {
-                // Se o novo stat não for nulo, clona seus dados para o campo _data
+                // Se o novo stat nÃ£o for nulo, clona seus dados para o campo _data
                 // Usamos managedReferenceValue por causa do [SerializeReference]
                 dataProperty.managedReferenceValue = newStat.CloneData();
             }
             else
             {
-                // Se o campo _stat foi limpo, limpa o _data também
+                // Se o campo _stat foi limpo, limpa o _data tambÃ©m
                 dataProperty.managedReferenceValue = null;
             }
 
-            // Aplica as modificações para garantir que a serialização seja salva
+            // Aplica as modificaÃ§Ãµes para garantir que a serializaÃ§Ã£o seja salva
             property.serializedObject.ApplyModifiedProperties();
         }
 
         position.y += EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
 
-        // Desenha o campo _data (que agora está atualizado)
+        // Desenha o campo _data (que agora estÃ¡ atualizado)
         // O 'true' garante que os campos internos do objeto de dados sejam desenhados
         Rect dataRect = new Rect(position.x, position.y, position.width, EditorGUI.GetPropertyHeight(dataProperty, true));
         EditorGUI.PropertyField(dataRect, dataProperty, true);
@@ -98,10 +100,11 @@ public class StatObjectDrawer : PropertyDrawer
         totalHeight += EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
         // Altura para o campo _stat
         totalHeight += EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
-        // Altura para o campo _data (que pode ter múltiplos campos)
+        // Altura para o campo _data (que pode ter mÃºltiplos campos)
         totalHeight += EditorGUI.GetPropertyHeight(property.FindPropertyRelative("_data"), true);
 
         return totalHeight;
     }
 }
 #endif
+}

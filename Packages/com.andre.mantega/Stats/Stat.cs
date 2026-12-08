@@ -5,8 +5,10 @@ using System.Reflection;
 using System.Linq;
 using static Mantega.Stats.StatType;
 
-[CreateAssetMenu(fileName = "NewStat", menuName = "Stat/Stat")]
-public class Stat : ScriptableObject
+namespace Mantega.Stats
+{
+    [CreateAssetMenu(fileName = "NewStat", menuName = "Stat/Stat")]
+    public class Stat : ScriptableObject
 {
     public string StatName = "New Stat";
 
@@ -70,4 +72,5 @@ public class Stat : ScriptableObject
 
         return null;
     }
+}
 }

@@ -33,7 +33,7 @@ namespace Mantega.Core.Reflection
         {
             if (!genericInterfaceType.IsInterface || !genericInterfaceType.IsGenericTypeDefinition)
             {
-                throw new ArgumentException("O tipo fornecido deve ser uma definição de interface genérica.", nameof(genericInterfaceType));
+                throw new ArgumentException("The specified type must be a generic interface type definition.", nameof(genericInterfaceType));
             }
 
             // All loaded assemblies in the current application domain
@@ -124,8 +124,7 @@ namespace Mantega.Core.Reflection
             }
             catch (Exception)
             {
-                // Ignora as exceções (InvalidCastException, FormatException, OverflowException) 
-                // e tenta o próximo método.
+                // Ignore exceptions (InvalidCastException, FormatException, OverflowException) 
             }
 
             // Unable to convert

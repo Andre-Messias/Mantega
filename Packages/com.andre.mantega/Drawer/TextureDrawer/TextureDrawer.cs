@@ -329,7 +329,7 @@ namespace Mantega.Drawer
         /// <remarks>This method modifies the <paramref name="pixels"/> array directly to render the line.
         /// The line is drawn using a brush-like approach to ensure smooth rendering, and the thickness is applied
         /// symmetrically around the line path. The method assumes that the pixel buffer is large enough to accommodate
-        /// the specified dimensions (<paramref name="width"/> × <paramref name="height"/>).</remarks>
+        /// the specified dimensions (<paramref name="width"/> Ã— <paramref name="height"/>).</remarks>
         /// <param name="pixels">The pixel buffer to draw into, represented as a one-dimensional array of <see cref="Color32"/> values.</param>
         /// <param name="width">The width of the pixel buffer, in pixels.</param>
         /// <param name="height">The height of the pixel buffer, in pixels.</param>

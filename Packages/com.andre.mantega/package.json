@@ -4,6 +4,20 @@
   "displayName": "Mantega",
   "description": "Library of tools for Unity.",
   "unity": "6000.0",
+  "license": "MIT",
+  "author": {
+    "name": "Andre-Messias"
+  },
+  "keywords": [
+    "unity",
+    "utilities",
+    "lifecycle",
+    "reactive",
+    "drawing",
+    "runes",
+    "ai",
+    "stats"
+  ],
   "dependencies": {
     "com.unity.inputsystem": "1.19.0",
     "com.unity.ugui": "2.0.0",
