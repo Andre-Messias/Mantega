@@ -1,10 +1,17 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Mantega.Core.Reflection;
 using Mantega.Core.Editor;
+using Unity.VisualScripting;
 using UnityEditor;
+using UnityEngine;
+using static Mantega.Stats.StatType;
 
-[CustomEditor(typeof(Stat))]
-public class StatEditor : Editor
+namespace Mantega.Stats.Editor
+{
+    [CustomEditor(typeof(Stat))]
+    public class StatEditor : UnityEditor.Editor
 {
     private List<Type> _statTypes;
     private string[] _typeNames;
@@ -86,4 +93,5 @@ public class StatEditor : Editor
         }
 
     }
+}
 }

@@ -1,5 +1,8 @@
 using System;
+using System.Runtime.CompilerServices;
 using UnityEngine;
+
+[assembly: InternalsVisibleTo("Mantega.Stats.Editor")]
 
 namespace Mantega.Stats
 {
@@ -13,7 +16,7 @@ namespace Mantega.Stats
         /// <remarks>The <see cref="WrapperManager"/> class includes a generic wrapper structure and
         /// methods for creating instances of the wrapper dynamically. This can be useful for scenarios where objects
         /// need to be encapsulated in a uniform type for processing or serialization</remarks>
-        private sealed class WrapperManager
+        internal sealed class WrapperManager
         {
             /// <summary>
             /// Defines a contract for a wrapper that provides access to an underlying value

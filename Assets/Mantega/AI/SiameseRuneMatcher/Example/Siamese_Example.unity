@@ -155,7 +155,7 @@ MonoBehaviour:
   _runtimeOnly: 1
   _initialized:
     _isResolved: 0
-  _modelAsset: {fileID: 5022602860645237092, guid: 673d399dfffa0dc459544d51a16323a9, type: 3}
+  _modelAsset: {fileID: 0}
 --- !u!4 &27945747
 Transform:
   m_ObjectHideFlags: 0

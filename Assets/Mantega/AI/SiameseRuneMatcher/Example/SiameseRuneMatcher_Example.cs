@@ -30,15 +30,23 @@ namespace Mantega.AI.Example
         {
             const float SIMILARITY_THRESHOLD = 0.6f; 
 
-            public override async void OnInspectorGUI()
+            public override void OnInspectorGUI()
             {
                 DrawDefaultInspector();
                 SiameseRuneMatcher_Example runeMatcher = (SiameseRuneMatcher_Example)target;
                 EditorGUILayout.Space(10);
                 if (GUILayout.Button("Compare Runes"))
                 {
+                    CompareRunesAsync(runeMatcher);
+                }
+            }
+
+            private async void CompareRunesAsync(SiameseRuneMatcher_Example runeMatcher)
+            {
+                try
+                {
                     // Check play mode to avoid runtime errors in the editor
-                    if (runeMatcher._runeMatcher.Status != ILifecycle.LifecyclePhase.Initialized)
+                    if (runeMatcher._runeMatcher == null || runeMatcher._runeMatcher.Status != ILifecycle.LifecyclePhase.Initialized)
                     {
                         Debug.LogWarning("Please initialize RuneMatcher to compare runes.");
                         return;
@@ -50,6 +58,10 @@ namespace Mantega.AI.Example
                     string resultText = isMatch ? "MATCH" : "NO MATCH";
 
                     Debug.Log($"(<color={color}><b>{resultText}</b></color>) Similarity Score: {similarity:P2}");
+                }
+                catch (System.Exception ex)
+                {
+                    Debug.LogException(ex);
                 }
             }
         }

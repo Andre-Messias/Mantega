@@ -87,3 +87,11 @@ _agent/
 .claude/
 .cursor/
 .cursorrules
+
+# Large ML model weights (distributed externally, e.g. GitHub Releases)
+*.onnx
+*.onnx.meta
+*.pt
+*.pt.meta
+/[Aa]ssets/LocalModels/
+/[Aa]ssets/LocalModels.meta

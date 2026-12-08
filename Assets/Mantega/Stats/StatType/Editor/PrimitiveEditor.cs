@@ -1,7 +1,9 @@
+using System;
 using UnityEngine;
 using Unity.VisualScripting;
 using UnityEditor;
 using Mantega.Core.Editor;
+using static Mantega.Stats.StatType;
 
 namespace Mantega.Stats.Editor
 {
