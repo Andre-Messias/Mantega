@@ -25,6 +25,24 @@ namespace Mantega.Drawer.Example
         public int width = 512;
         public int height = 512;
 
+        private void Start()
+        {
+            EnsureTextureInitialized();
+        }
+
+        private void EnsureTextureInitialized()
+        {
+            if (drawer == null)
+            {
+                drawer = new TextureDrawer();
+            }
+
+            if (drawer.Texture == null)
+            {
+                ResetTexture();
+            }
+        }
+
         private void SetImageSprite(Texture2D texture)
         {
             Rect rect = new(0, 0, texture.width, texture.height);
@@ -40,6 +58,7 @@ namespace Mantega.Drawer.Example
 
         public void PaintLine(Vector2 start, Vector2 end, int thickness, Color color)
         {
+            EnsureTextureInitialized();
             StyledLine newLine = new(
                 start,
                 end,
@@ -51,6 +70,7 @@ namespace Mantega.Drawer.Example
 
         public void PaintLine(Vector2 start, Vector2 end)
         {
+            EnsureTextureInitialized();
             drawer.DrawLine(start, end);
         }
 
