@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f552665127b78e149accbeeb6b35d4ab, type: 3}
   m_Name: FireRune
   m_EditorClassIdentifier: Assembly-CSharp::Mantega.RuneSystem.Rune
-  _texture: {fileID: 0}
-  _points: []
+  _texture: {fileID: 10914, guid: 0000000000000000f000000000000000, type: 0}
+  _points:
+  - Point: {x: 0, y: 0}
+    StrokeID: 0
+  - Point: {x: 0, y: 0}
+    StrokeID: 0
   _type: {fileID: 11400000, guid: 2673d2a25a6b38244913119aaf49803c, type: 2}

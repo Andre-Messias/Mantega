@@ -8,10 +8,6 @@ using Mantega.Geometry;
 
 namespace Mantega.RuneSystem
 {
-    #if UNITY_EDITOR
-    using UnityEditor;
-    #endif
-
     public class RuneGenerator : MonoBehaviour
     {
         [Header("Inputs")]
@@ -105,27 +101,4 @@ namespace Mantega.RuneSystem
             _generatedTexture = null;
         }
     }
-
-#if UNITY_EDITOR
-    [CustomEditor(typeof(RuneGenerator))]
-    public class RuneGeneratorEditor : Editor
-    {
-        public override void OnInspectorGUI()
-        {
-            // Desenha todas as variáveis padrão (Inputs, Settings, Style...)
-            DrawDefaultInspector();
-
-            RuneGenerator generator = (RuneGenerator)target;
-
-            // Adiciona um espaço para o botão não ficar colado
-            EditorGUILayout.Space(10);
-
-            // Cria o botão com altura personalizada para destaque
-            if (GUILayout.Button("Bake Rune Now", GUILayout.Height(30)))
-            {
-                generator.BakeRune();
-            }
-        }
-    }
-#endif
 }

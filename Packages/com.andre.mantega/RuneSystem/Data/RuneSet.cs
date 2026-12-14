@@ -1,58 +1,145 @@
 namespace Mantega.RuneSystem
 {
-    using UnityEngine;
+    using System;
     using System.Collections.Generic;
+    using UnityEngine;
 
 #if UNITY_EDITOR
-    using System.Linq;
-
     using Mantega.Core;
     using Mantega.Core.Diagnostics;
 #endif
 
+    /// <summary>
+    /// Groups multiple <see cref="Rune"/> drawing templates representing a specific visual way of drawing a <see cref="RuneType"/>.
+    /// </summary>
+    /// <remarks>A <see cref="RuneRegistry"/> may contain multiple <see cref="RuneSet"/> assets sharing the same
+    /// <see cref="RuneType"/> when a rune concept can be written in distinct visual forms.</remarks>
     [CreateAssetMenu(fileName = "New Rune Set", menuName = "Runes/RuneSet")]
     public class RuneSet : ScriptableObject
     {
-#if UNITY_EDITOR
-        [CallOnChange(nameof(OnTypeChange))]
-#endif
-        [SerializeField] private RuneType _type;
+        #region Fields & Properties
+        /// <summary>
+        /// The rune type associated with this rune set.
+        /// </summary>
+        [CallOnChange(nameof(OnTypeChange)), SerializeField] private RuneType _type;
+
+        /// <summary>
+        /// Gets the <see cref="RuneType"/> represented by all runes in this set.
+        /// </summary>
         public RuneType Type => _type;
 
-#if UNITY_EDITOR
-        [CallOnChange(nameof(SetRune))]
-#endif
+        /// <summary>
+        /// The runes associated with this rune set.
+        /// </summary>
         [SerializeField] private Rune[] _runes;
-        public IReadOnlyList<Rune> Runes => _runes;
+
+        /// <summary>
+        /// Gets a read-only list of all <see cref="Rune"/> templates belonging to this set.
+        /// </summary>
+        public IReadOnlyList<Rune> Runes => _runes ?? Array.Empty<Rune>();
+        #endregion
 
 #if UNITY_EDITOR
-        private void ValidateRune(Rune rune)
+        #region Editor Validation & Helpers
+        /// <summary>
+        /// Validates the rune set and fixes inconsistencies.
+        /// </summary>
+        private void OnValidate()
         {
-            Validations.ValidateNotNull(rune, this);
-            Validations.ValidateNotNull(rune.Type, this);
-            if(rune.Type != _type)
+            if (_runes == null || _runes.Length == 0) return;
+
+            HashSet<Rune> seen = new();
+            bool modified = false;
+
+            for (int i = 0; i < _runes.Length; i++)
             {
-                throw new System.Exception($"Rune type {rune.Type.name} does not match set type {Type.name}");
+                Rune rune = _runes[i];
+                if (rune == null) continue;
+
+                if (_type == null)
+                {
+                    Log.Warning($"Assign a {nameof(RuneType)} to '{name}' before adding runes. Clearing slot {i}.", this);
+                    _runes[i] = null;
+                    modified = true;
+                    continue;
+                }
+
+                if (rune.Type != _type)
+                {
+                    string runeTypeName = rune.Type != null ? rune.Type.name : "None";
+                    Log.Warning($"Rune '{rune.name}' has type '{runeTypeName}', which does not match set type '{_type.name}'. Clearing slot {i}.", this);
+                    _runes[i] = null;
+                    modified = true;
+                    continue;
+                }
+
+                if (!seen.Add(rune))
+                {
+                    Log.Warning($"Duplicate rune '{rune.name}' in {nameof(RuneSet)} '{name}'. Clearing slot {i}.", this);
+                    _runes[i] = null;
+                    modified = true;
+                }
+            }
+
+            if (modified)
+            {
+                UnityEditor.EditorUtility.SetDirty(this);
             }
         }
 
-        private void SetRune(Rune[] oldRunes, Rune[] newRunes)
+        /// <summary>
+        /// Adds a <see cref="Rune"/> to this set.
+        /// </summary>
+        /// <remarks>The rune needs to match the set <see cref="Type"/> and not already be present.</remarks>
+        /// <param name="rune">The rune to add.</param>
+        /// <returns><see langword="true"/> if the rune was added; otherwise <see langword="false"/>.</returns>
+        internal bool AddRune(Rune rune)
         {
-            Debug.Log("old:" + oldRunes);
-            Debug.Log("new:" + newRunes);
-            _runes = new Rune[0];
+            if (rune == null) return false;
+
+            if (_type == null || rune.Type != _type)
+            {
+                string runeTypeName = rune.Type != null ? rune.Type.name : "None";
+                string setTypeName = _type != null ? _type.name : "None";
+                Log.Warning($"Cannot add rune '{rune.name}' (type '{runeTypeName}') to {nameof(RuneSet)} '{name}' (type '{setTypeName}').", this);
+                return false;
+            }
+
+            if (_runes != null)
+            {
+                for (int i = 0; i < _runes.Length; i++)
+                {
+                    if (_runes[i] == rune) return false;
+                }
+            }
+
+            int currentLength = _runes != null ? _runes.Length : 0;
+            Array.Resize(ref _runes, currentLength + 1);
+            _runes[currentLength] = rune;
+
+            UnityEditor.EditorUtility.SetDirty(this);
+            return true;
         }
-        
+
+        /// <summary>
+        /// Handles changes to the rune type.
+        /// </summary>
+        /// <param name="_">The previous rune type.</param>
+        /// <param name="newType">The newly selected rune type.</param>
         private void OnTypeChange(RuneType _, RuneType newType)
         {
             ResetRunes();
             UnityEditor.EditorUtility.SetDirty(this);
         }
 
+        /// <summary>
+        /// Clears the runes collection.
+        /// </summary>
         private void ResetRunes()
         {
-            _runes = new Rune[0];
+            _runes = Array.Empty<Rune>();
         }
+        #endregion
 #endif
     }
 }
