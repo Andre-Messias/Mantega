@@ -121,41 +121,52 @@ namespace Mantega.Drawer
 
         #region Draw Methods
         /// <summary>
-        /// Draws a line between two points on the texture using the specified brush settings.
+        /// Draws a stroke between two points on the texture using the current brush settings.
         /// </summary>
-        /// <param name="start">The starting point of the line, represented as a <see cref="Vector2"/>.</param>
-        /// <param name="end">The ending point of the line, represented as a <see cref="Vector2"/>.</param>
+        /// <param name="start">The starting point of the stroke, represented as a <see cref="Vector2"/>.</param>
+        /// <param name="end">The ending point of the stroke, represented as a <see cref="Vector2"/>.</param>
         /// <returns>The current <see cref="TextureDrawer"/> instance, allowing for method chaining.</returns>
-        public TextureDrawer DrawLine(Vector2 start, Vector2 end)
+        public TextureDrawer DrawStroke(Vector2 start, Vector2 end)
         {
-            DrawLine(_texture, start, end, _brushThickness, _brushColor);
+            DrawStroke(_texture, start, end, _brushThickness, _brushColor);
             return this;
         }
 
-        /// <inheritdoc cref="DrawLine(Vector2, Vector2)"/>
-        /// <param name="line">The line to be drawn, defined by its start and end points.</param>
-        public TextureDrawer DrawLine(StyledLine line)
+        /// <inheritdoc cref="DrawStroke(Vector2, Vector2)"/>
+        /// <param name="line">The styled line segment to be drawn.</param>
+        public TextureDrawer DrawStroke(StyledLine line)
         {
-            DrawLine(_texture, line);
+            DrawStroke(_texture, line);
             return this;
         }
 
         /// <summary>
-        /// Draws the specified lines onto the texture.
+        /// Draws the specified styled strokes onto the texture.
         /// </summary>
-        /// <param name="lines">A list of <see cref="StyledLine"/> objects representing the lines to be drawn. Cannot be null.</param>
+        /// <param name="lines">A collection of <see cref="StyledLine"/> objects representing the strokes to be drawn. Cannot be null.</param>
         /// <returns>The current <see cref="TextureDrawer"/> instance, allowing for method chaining.</returns>
-        public TextureDrawer DrawLines(List<StyledLine> lines)
+        public TextureDrawer DrawStrokes(IReadOnlyList<StyledLine> lines)
         {
-            DrawLines(_texture, lines);
+            DrawStrokes(_texture, lines);
             return this;
         }
 
-        /// <inheritdoc cref="DrawLines(List{StyledLine})"/>
-        /// <param name="linePoints">A list of <see cref="LineSegment"/> objects representing the start and end points of each line to be drawn.</param>
-        public TextureDrawer DrawLines(List<LineSegment> linePoints)
+        /// <inheritdoc cref="DrawStrokes(IReadOnlyList{StyledLine})"/>
+        /// <param name="segments">A collection of <see cref="LineSegment"/> objects representing the start and end points of each segment to be drawn.</param>
+        public TextureDrawer DrawStrokes(IReadOnlyList<LineSegment> segments)
         {
-            DrawLines(_texture, linePoints, _brushThickness, _brushColor);
+            DrawStrokes(_texture, segments, _brushThickness, _brushColor);
+            return this;
+        }
+
+        /// <summary>
+        /// Draws multiple grouped strokes onto the texture using the current brush settings.
+        /// </summary>
+        /// <param name="strokes">A collection of strokes, where each stroke is a collection of <see cref="LineSegment"/> objects.</param>
+        /// <returns>The current <see cref="TextureDrawer"/> instance, allowing for method chaining.</returns>
+        public TextureDrawer DrawStrokes(IReadOnlyList<IReadOnlyList<LineSegment>> strokes)
+        {
+            DrawStrokes(_texture, strokes, _brushThickness, _brushColor);
             return this;
         }
         #endregion
@@ -246,47 +257,82 @@ namespace Mantega.Drawer
             };
         }
 
-        #region Draw Lines Static Methods
+        #region Draw Strokes Static Methods
 
-        /// <inheritdoc cref="DrawLines(Texture2D, List{StyledLine})"/>
-        /// <param name="tex">The <see cref="Texture2D"/> on which the lines will be drawn. This texture will be modified directly.</param>
-        /// <param name="linePoints">A list of <see cref="LineSegment"/> objects, each defining the start and end points of a line to be drawn.</param>
-        /// <param name="thickness">The thickness of the lines to be drawn, in pixels. Must be a positive integer.</param>
-        /// <param name="color">The color of the lines to be drawn.</param>
-        public static void DrawLines(Texture2D tex, List<LineSegment> linePoints, int thickness, Color color)
+        /// <inheritdoc cref="DrawStrokes(Texture2D, IReadOnlyList{StyledLine})"/>
+        /// <param name="tex">The <see cref="Texture2D"/> on which the strokes will be drawn. This texture will be modified directly.</param>
+        /// <param name="segments">A collection of <see cref="LineSegment"/> objects, each defining the start and end points of a segment to be drawn.</param>
+        /// <param name="thickness">The thickness of the strokes to be drawn, in pixels. Must be a positive integer.</param>
+        /// <param name="color">The color of the strokes to be drawn.</param>
+        public static void DrawStrokes(Texture2D tex, IReadOnlyList<LineSegment> segments, int thickness, Color color)
         {
             // Validation
             ValidateTexture(tex);
+            if (segments == null) throw new System.ArgumentNullException(nameof(segments));
 
             Color32[] pixels = tex.GetPixels32();
             int width = tex.width;
             int height = tex.height;
-            foreach (var points in linePoints)
+            for (int i = 0; i < segments.Count; i++)
             {
-                DrawLineInMemory(pixels, width, height, points.Start, points.End, thickness, color);
+                LineSegment segment = segments[i];
+                DrawLineInMemory(pixels, width, height, segment.Start, segment.End, thickness, color);
             }
             tex.SetPixels32(pixels);
             tex.Apply();
         }
 
         /// <summary>
-        /// Draws multiple lines on the specified texture.
+        /// Draws multiple grouped strokes onto the specified texture in a single pass.
         /// </summary>
-        /// <remarks>This method modifies the provided texture directly by drawing the specified lines
-        /// onto it. After drawing, the texture is updated to reflect the changes.</remarks>
-        /// <param name="tex">The <see cref="Texture2D"/> on which the lines will be drawn. The texture must be writable.</param>
-        /// <param name="lines">A list of <see cref="StyledLine"/> objects representing the lines to be drawn.</param>
-        public static void DrawLines(Texture2D tex, List<StyledLine> lines)
+        /// <param name="tex">The <see cref="Texture2D"/> on which the strokes will be drawn. This texture will be modified directly.</param>
+        /// <param name="strokes">A collection of strokes, where each stroke is a collection of <see cref="LineSegment"/> objects.</param>
+        /// <param name="thickness">The thickness of the strokes to be drawn, in pixels. Must be a positive integer.</param>
+        /// <param name="color">The color of the strokes to be drawn.</param>
+        public static void DrawStrokes(Texture2D tex, IReadOnlyList<IReadOnlyList<LineSegment>> strokes, int thickness, Color color)
         {
-            // Validation
             ValidateTexture(tex);
+            if (strokes == null) throw new System.ArgumentNullException(nameof(strokes));
 
             Color32[] pixels = tex.GetPixels32();
             int width = tex.width;
             int height = tex.height;
 
-            foreach (var line in lines)
+            for (int s = 0; s < strokes.Count; s++)
             {
+                IReadOnlyList<LineSegment> stroke = strokes[s];
+                if (stroke == null) continue;
+                for (int i = 0; i < stroke.Count; i++)
+                {
+                    LineSegment segment = stroke[i];
+                    DrawLineInMemory(pixels, width, height, segment.Start, segment.End, thickness, color);
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply();
+        }
+
+        /// <summary>
+        /// Draws multiple styled strokes on the specified texture.
+        /// </summary>
+        /// <remarks>This method modifies the provided texture directly by drawing the specified strokes
+        /// onto it. After drawing, the texture is updated to reflect the changes.</remarks>
+        /// <param name="tex">The <see cref="Texture2D"/> on which the strokes will be drawn. The texture must be writable.</param>
+        /// <param name="lines">A collection of <see cref="StyledLine"/> objects representing the strokes to be drawn.</param>
+        public static void DrawStrokes(Texture2D tex, IReadOnlyList<StyledLine> lines)
+        {
+            // Validation
+            ValidateTexture(tex);
+            if (lines == null) throw new System.ArgumentNullException(nameof(lines));
+
+            Color32[] pixels = tex.GetPixels32();
+            int width = tex.width;
+            int height = tex.height;
+
+            for (int i = 0; i < lines.Count; i++)
+            {
+                StyledLine line = lines[i];
                 DrawLineInMemory(pixels, width, height, line.Segment.Start, line.Segment.End, line.Thickness, line.Color);
             }
 
@@ -295,15 +341,16 @@ namespace Mantega.Drawer
         }
 
         /// <summary>
-        /// Draws a single line on the specified texture.
+        /// Draws a single stroke on the specified texture.
         /// </summary>
-        /// <remarks>This method modifies the provided texture by drawing the specified line directly onto
+        /// <remarks>This method modifies the provided texture by drawing the specified stroke directly onto
         /// it. Ensure the texture is writable and properly initialized before calling this method.</remarks>
+        /// <param name="tex">The texture on which the stroke will be drawn.</param>
         /// <param name="start">The start point.</param>
         /// <param name="end">The end point.</param>
         /// <param name="thickness">Thickness in pixels.</param>
-        /// <param name="color">Color of the line.</param>
-        public static void DrawLine(Texture2D tex, Vector2 start, Vector2 end, int thickness, Color color)
+        /// <param name="color">Color of the stroke.</param>
+        public static void DrawStroke(Texture2D tex, Vector2 start, Vector2 end, int thickness, Color color)
         {
             // Validation
             ValidateTexture(tex);
@@ -315,12 +362,12 @@ namespace Mantega.Drawer
             tex.Apply();
         }
 
-        /// <inheritdoc cref="DrawLine(Texture2D, Vector2, Vector2, int, Color)"/>
-        /// <param name="tex">The texture on which the line will be drawn. Cannot be null.</param>
-        /// <param name="line">The line to draw, defined by its start and end points. Cannot be null.</param>
-        public static void DrawLine(Texture2D tex, StyledLine line)
+        /// <inheritdoc cref="DrawStroke(Texture2D, Vector2, Vector2, int, Color)"/>
+        /// <param name="tex">The texture on which the stroke will be drawn. Cannot be null.</param>
+        /// <param name="line">The styled line segment to draw.</param>
+        public static void DrawStroke(Texture2D tex, StyledLine line)
         {
-            DrawLine(tex, line.Segment.Start, line.Segment.End, line.Thickness, line.Color);
+            DrawStroke(tex, line.Segment.Start, line.Segment.End, line.Thickness, line.Color);
         }
 
         /// <summary>
@@ -340,9 +387,16 @@ namespace Mantega.Drawer
         private static void DrawLineInMemory(Color32[] pixels, int width, int height, Vector2 start, Vector2 end, int thickness, Color color)
         {
             float distance = Vector2.Distance(start, end);
-            float step = Mathf.Max(1f, thickness * 0.25f);
-
             Color32 color32 = color;
+
+            // Avoid 0 / 0 = NaN when start and end coincide
+            if (distance <= Mathf.Epsilon)
+            {
+                DrawBrush(pixels, width, height, start.x, start.y, thickness, color32);
+                return;
+            }
+
+            float step = Mathf.Max(1f, thickness * 0.25f);
 
             for (float i = 0; i <= distance; i += step)
             {
@@ -410,8 +464,8 @@ namespace Mantega.Drawer
                         }
                         else
                         {
-                            Color32 corFundo = pixels[index];
-                            pixels[index] = Color32.Lerp(corFundo, color, color.a / 255f);
+                            Color32 backgroundColor = pixels[index];
+                            pixels[index] = Color32.Lerp(backgroundColor, color, color.a / 255f);
                         }
                     }
                 }

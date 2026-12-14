@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 using Mantega.Core.Diagnostics;
-using Mantega.Drawer; 
+using Mantega.Drawer;
 using Mantega.Geometry;
 
 namespace Mantega.RuneSystem
@@ -18,8 +18,8 @@ namespace Mantega.RuneSystem
         [SerializeField] private DrawingController _drawingController;
 
         [Header("Output Settings")]
-        [SerializeField] private Vector2Int _resolution = new(512, 512);
-        [SerializeField] private Vector2 _padding = new(20f, 20f);
+        [SerializeField] private Vector2Int _resolution = new(105, 105);
+        [SerializeField] private Vector2 _padding = new(10f, 10f);
 
         [Header("Style")]
         [SerializeField] private TextureDrawer _drawer = new();
@@ -27,45 +27,82 @@ namespace Mantega.RuneSystem
         [Header("Preview (Optional)")]
         [SerializeField] private RawImage _previewImage;
 
+        private Texture2D _generatedTexture;
+
         private void Awake()
         {
-            Validations.ValidateNotNull(_drawingController);
+            Validations.ValidateNotNull(_drawingController, this);
         }
 
-        public (Texture2D, List<LineSegment>) BakeRune()
+        private void OnDestroy()
         {
+            ReleaseGeneratedTexture();
+        }
+
+        /// <summary>
+        /// Processes the current drawing from <see cref="DrawingController"/> and rasterizes it into a normalized rune texture.
+        /// </summary>
+        /// <returns>A tuple containing the generated <see cref="Texture2D"/> (or <see langword="null"/> if no strokes exist)
+        /// and the normalized strokes preserving stroke boundaries for <see cref="Mantega.AI.PDollar"/>.</returns>
+        public (Texture2D Texture, List<List<LineSegment>> Strokes) BakeRune()
+        {
+            Validations.ValidateNotNull(_drawingController, this);
+
             // Processing
-            List<LineSegment> segments = RuneProcessor.ProcessDraw(
-                _drawingController.Lines,     
-                _resolution,         
-                _padding,                       
-                _drawingController.DrawingCamera 
+            List<List<LineSegment>> strokes = RuneProcessor.ProcessDraw(
+                _drawingController.Lines,
+                _resolution,
+                _padding,
+                _drawingController.DrawingCamera
             );
 
-            if (segments.Count == 0)
+            if (strokes.Count == 0)
             {
-                Debug.LogWarning("No lines to draw the rune.");
-                return (null, segments);
+                Log.Warning("No lines to draw the rune.", this);
+                return (null, strokes);
             }
+
+            // Release previous runtime-generated texture before creating a new one
+            ReleaseGeneratedTexture();
 
             // Drawing
-            _drawer.Texture = TextureDrawer.CreateSolidTexture(_resolution.x, _resolution.y, Color.white);
-            _drawer.DrawLines(segments);
+            _generatedTexture = TextureDrawer.CreateSolidTexture(_resolution.x, _resolution.y, Color.white);
+            _drawer.Texture = _generatedTexture;
+            _drawer.DrawStrokes(strokes);
 
             // Finalizing
-            Texture2D finalTexture = _drawer.Texture;
-
             if (_previewImage != null)
             {
-                UpdatePreview(finalTexture);
+                UpdatePreview(_generatedTexture);
             }
 
-            return (finalTexture, segments);
+            return (_generatedTexture, strokes);
         }
 
         private void UpdatePreview(Texture2D texture)
         {
             _previewImage.texture = texture;
+        }
+
+        private void ReleaseGeneratedTexture()
+        {
+            if (_generatedTexture == null) return;
+
+            if (_previewImage != null && _previewImage.texture == _generatedTexture)
+            {
+                _previewImage.texture = null;
+            }
+
+            if (Application.isPlaying)
+            {
+                Destroy(_generatedTexture);
+            }
+            else
+            {
+                DestroyImmediate(_generatedTexture);
+            }
+
+            _generatedTexture = null;
         }
     }
 

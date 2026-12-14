@@ -81,44 +81,63 @@ namespace Mantega.AI
 
         #region Similarity Score
         /// <summary>
+        /// Calculates the similarity score between two pre-normalized point clouds.
+        /// </summary>
+        /// <param name="normalizedCandidate">A pre-normalized collection of <see cref="PDollarPoint"/> representing the candidate gesture.</param>
+        /// <param name="normalizedTemplate">A pre-normalized collection of <see cref="PDollarPoint"/> representing the template gesture.</param>
+        /// <returns>A <see cref="float"/> value in the range [0, 1] representing the similarity score, where higher values indicate greater similarity.</returns>
+        public static float GetSimilarityFromNormalized(IReadOnlyList<PDollarPoint> normalizedCandidate, IReadOnlyList<PDollarPoint> normalizedTemplate)
+        {
+            ValidatePointsList(normalizedCandidate);
+            ValidatePointsList(normalizedTemplate);
+
+            if (normalizedCandidate.Count != normalizedTemplate.Count)
+            {
+                throw new System.ArgumentException(
+                    $"Point cloud sizes must match for comparison (Candidate: {normalizedCandidate.Count}, Template: {normalizedTemplate.Count}).",
+                    nameof(normalizedCandidate));
+            }
+
+            float dist = GreedyCloudMatch(normalizedCandidate, normalizedTemplate);
+            return CalculateDistanceScore(dist);
+        }
+
+        /// <summary>
         /// Calculates the similarity score between a set of raw points and a template of predefined points.
         /// </summary>
         /// <remarks>This method normalizes the points before calculating
         /// the similarity. The similarity score is computed using a greedy cloud-matching algorithm and is adjusted to
         /// produce a final distance-based score.</remarks>
-        /// <param name="points">A list of <see cref="PDollarPoint"/> representing the raw input points to be compared.</param>
-        /// <param name="normalizedTemplate">A list of <see cref="PDollarPoint"/> representing the template points to compare against. It must be pre-normalized.</param>
+        /// <param name="points">A collection of <see cref="PDollarPoint"/> representing the raw input points to be compared.</param>
+        /// <param name="normalizedTemplate">A collection of <see cref="PDollarPoint"/> representing the template points to compare against. It must be pre-normalized.</param>
         /// <returns>A <see cref="float"/> value representing the similarity score, where higher values indicate greater
         /// similarity.</returns>
-        public static float GetSimilarity(List<PDollarPoint> points, List<PDollarPoint> normalizedTemplate)
+        public static float GetSimilarity(IReadOnlyList<PDollarPoint> points, IReadOnlyList<PDollarPoint> normalizedTemplate)
         {
             ValidatePointsList(normalizedTemplate);
             ValidatePointsList(points);
 
-            // Normalize
-            List<PDollarPoint> candidate = Normalize(points);
+            // Normalize to match template point count
+            List<PDollarPoint> candidate = Normalize(points, normalizedTemplate.Count);
 
-            // Calculate distance
-            float dist = GreedyCloudMatch(candidate, normalizedTemplate);
-
-            return CalculateDistanceScore(dist);
+            return GetSimilarityFromNormalized(candidate, normalizedTemplate);
         }
 
-        /// <inheritdoc cref="GetSimilarity(List{PDollarPoint}, List{PDollarPoint})"/>
-        /// <param name="rawPoints">A list of raw points to be compared.</param>
-        public static float GetSimilarity(List<Vector2> rawPoints, List<PDollarPoint> normalizedTemplate)
+        /// <inheritdoc cref="GetSimilarity(IReadOnlyList{PDollarPoint}, IReadOnlyList{PDollarPoint})"/>
+        /// <param name="rawPoints">A collection of raw points to be compared.</param>
+        public static float GetSimilarity(IReadOnlyList<Vector2> rawPoints, IReadOnlyList<PDollarPoint> normalizedTemplate)
         {
             return GetSimilarity(ToPoints(rawPoints), normalizedTemplate);
         }
 
-        /// <inheritdoc cref="GetSimilarity(List{Vector2}, List{PDollarPoint})"/>
-        public static float GetSimilarity(List<LineRenderer> rawPoints, List<PDollarPoint> normalizedTemplate)
+        /// <inheritdoc cref="GetSimilarity(IReadOnlyList{Vector2}, IReadOnlyList{PDollarPoint})"/>
+        public static float GetSimilarity(IReadOnlyList<LineRenderer> rawPoints, IReadOnlyList<PDollarPoint> normalizedTemplate)
         {
             return GetSimilarity(ToPoints(rawPoints), normalizedTemplate);
         }
 
-        /// <inheritdoc cref="GetSimilarity(List{Vector2}, List{PDollarPoint})"/>
-        public static float GetSimilarity(List<List<LineSegment>> rawPoints, List<PDollarPoint> normalizedTemplate)
+        /// <inheritdoc cref="GetSimilarity(IReadOnlyList{Vector2}, IReadOnlyList{PDollarPoint})"/>
+        public static float GetSimilarity(IReadOnlyList<IReadOnlyList<LineSegment>> rawPoints, IReadOnlyList<PDollarPoint> normalizedTemplate)
         {
             return GetSimilarity(ToPoints(rawPoints), normalizedTemplate);
         }
@@ -148,9 +167,9 @@ namespace Mantega.AI
         /// <param name="points">The list of points representing the first point cloud.</param>
         /// <param name="template">The list of points representing the second point cloud.</param>
         /// <returns>The minimum distance between the two point clouds as a <see cref="float"/> value.</returns>
-        private static float GreedyCloudMatch(List<PDollarPoint> points, List<PDollarPoint> template)
+        private static float GreedyCloudMatch(IReadOnlyList<PDollarPoint> points, IReadOnlyList<PDollarPoint> template)
         {
-            int step = Mathf.FloorToInt(Mathf.Pow(points.Count, 1.0f - EPSILON));
+            int step = Mathf.Max(1, Mathf.FloorToInt(Mathf.Pow(points.Count, 1.0f - EPSILON)));
             float min = float.MaxValue;
 
             for (int i = 0; i < points.Count; i += step)
@@ -173,7 +192,7 @@ namespace Mantega.AI
         /// <param name="pts2">The list of points representing the second point cloud.</param>
         /// <param name="start">The starting index in <paramref name="pts1"/> to begin the distance calculation.</param>
         /// <returns>The weighted sum of distances between the points in the two clouds.</returns>
-        private static float CloudDistance(List<PDollarPoint> pts1, List<PDollarPoint> pts2, int start)
+        private static float CloudDistance(IReadOnlyList<PDollarPoint> pts1, IReadOnlyList<PDollarPoint> pts2, int start)
         {
             bool[] matched = new bool[pts1.Count];
             float sum = 0;
@@ -220,15 +239,15 @@ namespace Mantega.AI
         /// <param name="points">The list of points to normalize. Cannot be <see cref="null"/>.</param>
         /// <param name="numPoints">The number of points to resample to. Defaults to <see langword="NUM_POINTS"/>.</param>
         /// <returns>A new list of normalized points.</returns>
-        public static List<PDollarPoint> Normalize(List<PDollarPoint> points, int numPoints = NUM_POINTS)
+        public static List<PDollarPoint> Normalize(IReadOnlyList<PDollarPoint> points, int numPoints = NUM_POINTS)
         {
             ValidatePointsList(points);
             Validations.ValidateGreaterThan(numPoints, 1);
 
-            points = Resample(points, numPoints);
-            points = Scale(points);
-            points = TranslateTo(points, ORIGIN);
-            return points;
+            List<PDollarPoint> normalized = Resample(points, numPoints);
+            normalized = Scale(normalized);
+            normalized = TranslateTo(normalized, ORIGIN);
+            return normalized;
         }
 
         /// <summary>
@@ -237,40 +256,62 @@ namespace Mantega.AI
         /// </summary>
         /// <remarks>This method ensures that the resampled points are distributed evenly along the path
         /// defined by the input points. Points within the same stroke are resampled together, preserving the stroke
-        /// structure.The first and last points of the original path are always included in the resampled list.</remarks>
-        /// <param name="points">The list of <see cref="PDollarPoint"/> to be resampled. Points must
+        /// structure. The first and last points of the original path are preserved.</remarks>
+        /// <param name="points">The collection of <see cref="PDollarPoint"/> to be resampled. Points must
         /// be ordered by their stroke sequence.</param>
         /// <param name="numPoints">The desired number of points in the resampled list. Must be greater than 1.</param>
         /// <returns>A new list of <see cref="PDollarPoint"/> objects containing <paramref name="numPoints"/> evenly spaced
         /// points along the original path.</returns>
-        private static List<PDollarPoint> Resample(List<PDollarPoint> points, int numPoints)
+        private static List<PDollarPoint> Resample(IReadOnlyList<PDollarPoint> points, int numPoints)
         {
-            float SegmentLength = PathLength(points) / (numPoints - 1);
-            float DistanceAccumulator = 0;
-            List<PDollarPoint> newPoints = new(){ points[0] };
+            List<PDollarPoint> workingPoints = new(points);
+            float totalLength = PathLength(workingPoints);
 
-            for (int i = 1; i < points.Count; i++)
+            // Degenerate path (all points coincide): pad with the initial point to avoid division by zero / infinite loop
+            if (totalLength <= Mathf.Epsilon)
             {
-                if (points[i].StrokeID == points[i - 1].StrokeID)
+                List<PDollarPoint> degenerate = new(numPoints);
+                PDollarPoint p0 = workingPoints[0];
+                for (int k = 0; k < numPoints; k++)
                 {
-                    float d = EuclideanDistance(points[i - 1], points[i]);
-                    if ((DistanceAccumulator + d) >= SegmentLength)
+                    degenerate.Add(p0);
+                }
+                return degenerate;
+            }
+
+            float segmentLength = totalLength / (numPoints - 1);
+            float distanceAccumulator = 0f;
+            List<PDollarPoint> newPoints = new(numPoints) { workingPoints[0] };
+
+            for (int i = 1; i < workingPoints.Count && newPoints.Count < numPoints; i++)
+            {
+                if (workingPoints[i].StrokeID == workingPoints[i - 1].StrokeID)
+                {
+                    float d = EuclideanDistance(workingPoints[i - 1], workingPoints[i]);
+                    if (d <= Mathf.Epsilon) continue;
+
+                    if ((distanceAccumulator + d) >= segmentLength)
                     {
-                        float qx = points[i - 1].X + ((SegmentLength - DistanceAccumulator) / d) * (points[i].X - points[i - 1].X);
-                        float qy = points[i - 1].Y + ((SegmentLength - DistanceAccumulator) / d) * (points[i].Y - points[i - 1].Y);
-                        PDollarPoint q = new(qx, qy, points[i].StrokeID);
+                        float t = (segmentLength - distanceAccumulator) / d;
+                        float qx = workingPoints[i - 1].X + t * (workingPoints[i].X - workingPoints[i - 1].X);
+                        float qy = workingPoints[i - 1].Y + t * (workingPoints[i].Y - workingPoints[i - 1].Y);
+                        PDollarPoint q = new(qx, qy, workingPoints[i].StrokeID);
                         newPoints.Add(q);
-                        points.Insert(i, q);
-                        DistanceAccumulator = 0;
+                        workingPoints.Insert(i, q);
+                        distanceAccumulator = 0f;
                     }
-                    else DistanceAccumulator += d;
+                    else
+                    {
+                        distanceAccumulator += d;
+                    }
                 }
             }
 
-            // If fall a rounding-error short of adding the last point
-            if (newPoints.Count == numPoints - 1)
+            // Guarantee exact count even when floating-point rounding stops slightly short
+            PDollarPoint lastPoint = workingPoints[workingPoints.Count - 1];
+            while (newPoints.Count < numPoints)
             {
-                newPoints.Add(new PDollarPoint(points[points.Count - 1].X, points[points.Count - 1].Y, points[points.Count - 1].StrokeID));
+                newPoints.Add(lastPoint);
             }
 
             return newPoints;
@@ -409,7 +450,7 @@ namespace Mantega.AI
         /// Validates the specified list of points to ensure it meets the required conditions.
         /// </summary>
         /// <param name="points">The list of <see cref="PDollarPoint"/> objects to validate.</param>
-        private static void ValidatePointsList(List<PDollarPoint> points)
+        private static void ValidatePointsList(IReadOnlyList<PDollarPoint> points)
         {
             Validations.ValidateNotNull(points);
             Validations.ValidateGreaterThan(points.Count, 1);
@@ -423,11 +464,11 @@ namespace Mantega.AI
         /// <param name="unityPoints">The list of <see cref="Vector2"/> points to convert. Cannot be <see cref="null"/> or empty.</param>
         /// <returns>A list of <see cref="PDollarPoint"/> objects, where each point corresponds to a <see cref="Vector2"/> in the
         /// input list.</returns>
-        public static List<PDollarPoint> ToPoints(List<Vector2> unityPoints)
+        public static List<PDollarPoint> ToPoints(IReadOnlyList<Vector2> unityPoints)
         {
             Validations.ValidateNotNullOrEmpty(unityPoints);
 
-            List<PDollarPoint> list = new();
+            List<PDollarPoint> list = new(unityPoints.Count);
             for (int i = 0; i < unityPoints.Count; i++)
             {
                 list.Add(new PDollarPoint(unityPoints[i].x, unityPoints[i].y, 0));
@@ -439,18 +480,18 @@ namespace Mantega.AI
         /// <summary>
         /// Converts a collection of <see cref="LineRenderer"/> objects into a list of <see cref="PDollarPoint"/> instances.
         /// </summary>
-        /// <remarks>This method processes each <see cref="LineRenderer"/> in the input list, extracting
+        /// <remarks>This method processes each <see cref="LineRenderer"/> in the input collection, extracting
         /// its positions and converting them into <see cref="PDollarPoint"/> instances. If a <see cref="Camera"/> is
         /// provided, the positions are transformed to screen space using the camera; otherwise, the positions remain in
         /// world space. <para> If an error occurs while processing a specific <see cref="LineRenderer"/>, it is
         /// skipped, and a warning is logged. </para></remarks>
-        /// <param name="renderers">A list of <see cref="LineRenderer"/> objects to convert. Cannot be <see cref="null"/> or empty.</param>
+        /// <param name="renderers">A collection of <see cref="LineRenderer"/> objects to convert. Cannot be <see langword="null"/> or empty.</param>
         /// <param name="camera">An optional <see cref="Camera"/> used to transform the positions of the points from world space to screen
         /// space. If null, the positions are used as-is in world space.</param>
         /// <returns>A list of <see cref="PDollarPoint"/> instances representing the points from the provided <see
         /// cref="LineRenderer"/> objects. Each point is assigned a unique <see cref="PDollarPoint.StrokeID"/> corresponding to its originating
         /// <see cref="LineRenderer"/>.</returns>
-        public static List<PDollarPoint> ToPoints(List<LineRenderer> renderers, Camera camera = null)
+        public static List<PDollarPoint> ToPoints(IReadOnlyList<LineRenderer> renderers, Camera camera = null)
         {
             Validations.ValidateNotNullOrEmpty(renderers);
 
@@ -487,7 +528,7 @@ namespace Mantega.AI
                 }
                 catch (System.Exception ex)
                 {
-                    Debug.LogWarning($"Skipping LineRenderer due to error: {ex.Message}");
+                    Log.Warning($"Skipping LineRenderer due to error: {ex.Message}");
                 }
             }
 
@@ -495,18 +536,17 @@ namespace Mantega.AI
         }
 
         /// <summary>
-        /// Converts a collection of <see cref="List{List{LineSegment}"/> objects into a list of <see cref="PDollarPoint"/> instances.
+        /// Converts a collection of grouped <see cref="LineSegment"/> strokes into a list of <see cref="PDollarPoint"/> instances.
         /// </summary>
         /// <remarks>This method processes each stroke in the input collection and converts its line
-        /// segments into points. Each line segment contributes two points: one for its start and one for its end. The
-        /// resulting points are assigned a <see cref="PDollarPoint.StrokeID"/> based on their originating stroke's index in the input list.
-        /// <para> If a stroke in the input list is null or empty, it is skipped, and a warning is logged. The method
+        /// segments into points. The resulting points are assigned a <see cref="PDollarPoint.StrokeID"/> based on their
+        /// originating stroke's index in the input collection.
+        /// <para> If a stroke in the input collection is null or empty, it is skipped, and a warning is logged. The method
         /// ensures that the output list contains only valid points from valid strokes.</para></remarks>
-        /// <param name="strokes">A list of strokes, where each stroke is a list of <see cref="LineSegment"/> objects. Each stroke represents
-        /// a sequence of connected line segments.</param>
+        /// <param name="strokes">A collection of strokes, where each stroke is a collection of <see cref="LineSegment"/> objects.</param>
         /// <returns>A list of <see cref="PDollarPoint"/> objects representing the points in the input strokes. Each point is
         /// associated with a <see cref="PDollarPoint.StrokeID"/> corresponding to its originating stroke.</returns>
-        public static List<PDollarPoint> ToPoints(List<List<LineSegment>> strokes)
+        public static List<PDollarPoint> ToPoints(IReadOnlyList<IReadOnlyList<LineSegment>> strokes)
         {
             Validations.ValidateNotNull(strokes);
 
@@ -515,7 +555,7 @@ namespace Mantega.AI
 
             for (int strokeIndex = 0; strokeIndex < strokes.Count; strokeIndex++)
             {
-                List<LineSegment> currentStroke = strokes[strokeIndex];
+                IReadOnlyList<LineSegment> currentStroke = strokes[strokeIndex];
 
                 try
                 {
@@ -526,13 +566,16 @@ namespace Mantega.AI
                     {
                         LineSegment seg = currentStroke[i];
 
-                        cloud.Add(new PDollarPoint(seg.Start, strokeID));
+                        if (i == 0 || seg.Start != currentStroke[i - 1].End)
+                        {
+                            cloud.Add(new PDollarPoint(seg.Start, strokeID));
+                        }
                         cloud.Add(new PDollarPoint(seg.End, strokeID));
                     }
                 }
                 catch (System.Exception ex)
                 {
-                    Debug.LogWarning($"Skipping stroke at index {strokeIndex} due to error: {ex.Message}");
+                    Log.Warning($"Skipping stroke at index {strokeIndex} due to error: {ex.Message}");
                 }
             }
 

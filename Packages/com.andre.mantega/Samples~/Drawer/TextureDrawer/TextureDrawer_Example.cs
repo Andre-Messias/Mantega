@@ -65,13 +65,13 @@ namespace Mantega.Drawer.Example
                 thickness,
                 color
             );
-            drawer.DrawLine(newLine);
+            drawer.DrawStroke(newLine);
         }
 
         public void PaintLine(Vector2 start, Vector2 end)
         {
             EnsureTextureInitialized();
-            drawer.DrawLine(start, end);
+            drawer.DrawStroke(start, end);
         }
 
 #if UNITY_EDITOR

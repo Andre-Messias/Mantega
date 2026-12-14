@@ -38,21 +38,12 @@ namespace Mantega.Core.Diagnostics
             }
         }
 
-        public static void ValidateNotNullOrEmpty<T>(T[] array, Object context = null, [CallerArgumentExpression("array")] string paramName = "")
+        public static void ValidateNotNullOrEmpty<T>(System.Collections.Generic.IReadOnlyCollection<T> collection, Object context = null, [CallerArgumentExpression("collection")] string paramName = "")
         {
-            ValidateNotNull(array, context, paramName);
-            if (array.Length == 0)
+            ValidateNotNull(collection, context, paramName);
+            if (collection.Count == 0)
             {
-                ThrowEmpty(paramName, $"Array of {typeof(T).Name}", context);
-            }
-        }
-
-        public static void ValidateNotNullOrEmpty<T>(System.Collections.Generic.List<T> list, Object context = null, [CallerArgumentExpression("list")] string paramName = "")
-        {
-            ValidateNotNull(list, context, paramName);
-            if (list.Count == 0)
-            {
-                ThrowEmpty(paramName, $"List of {typeof(T).Name}", context);
+                ThrowEmpty(paramName, $"Collection of {typeof(T).Name}", context);
             }
         }
 
