@@ -18,5 +18,17 @@ namespace Mantega.RuneSystem
         /// Gets the name associated with this instance.
         /// </summary>
         public string Name => _name;
+
+#if UNITY_EDITOR
+        /// <summary>
+        /// Optional editor-only icon representing this rune type in the Project window and Rune Creator.
+        /// </summary>
+        [SerializeField, Tooltip("Optional editor-only icon representing this rune type in the Project window and Rune Creator.")] private Texture2D _icon;
+
+        /// <summary>
+        /// Gets the editor-only icon representing this rune type.
+        /// </summary>
+        public Texture2D Icon => _icon;
+#endif
     }
 }

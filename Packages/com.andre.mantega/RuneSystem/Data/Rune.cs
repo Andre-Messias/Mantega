@@ -11,7 +11,7 @@ namespace Mantega.RuneSystem
     using Mantega.AI;
 
     /// <summary>
-    /// Represents a single drawn template of a rune, storing its normalized texture, $P point cloud, and <see cref="RuneType"/>.
+    /// Represents a single drawn template of a rune.
     /// </summary>
     [CreateAssetMenu(fileName = "New Rune", menuName = "Runes/Rune")]
     public class Rune : ScriptableObject

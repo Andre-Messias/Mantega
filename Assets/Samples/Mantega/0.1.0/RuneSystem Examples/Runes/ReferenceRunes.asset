@@ -12,4 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38ad9c9bfe84c3e47abc11b80259bcb2, type: 3}
   m_Name: ReferenceRunes
   m_EditorClassIdentifier: Assembly-CSharp::Mantega.RuneSystem.RuneRegistry
-  _runeSets: []
+  _runeSets:
+  - {fileID: 11400000, guid: bc2283f2eaa6aab469829c57f1b5ac4c, type: 2}
+  - {fileID: 11400000, guid: bc458f6d17cbf5a45a3a4717ba16f9dc, type: 2}

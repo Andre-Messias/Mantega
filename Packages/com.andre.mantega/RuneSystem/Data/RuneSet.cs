@@ -21,7 +21,10 @@ namespace Mantega.RuneSystem
         /// <summary>
         /// The rune type associated with this rune set.
         /// </summary>
-        [CallOnChange(nameof(OnTypeChange)), SerializeField] private RuneType _type;
+#if UNITY_EDITOR
+        [CallOnChange(nameof(OnTypeChange))]
+#endif
+        [SerializeField] private RuneType _type;
 
         /// <summary>
         /// Gets the <see cref="RuneType"/> represented by all runes in this set.
@@ -37,6 +40,18 @@ namespace Mantega.RuneSystem
         /// Gets a read-only list of all <see cref="Rune"/> templates belonging to this set.
         /// </summary>
         public IReadOnlyList<Rune> Runes => _runes ?? Array.Empty<Rune>();
+
+#if UNITY_EDITOR
+        /// <summary>
+        /// Optional editor-only icon representing this rune set in the Project window and Rune Creator.
+        /// </summary>
+        [SerializeField, Tooltip("Optional editor-only icon representing this rune set in the Project window and Rune Creator.")] private Texture2D _icon;
+
+        /// <summary>
+        /// Gets the editor-only icon representing this rune set.
+        /// </summary>
+        public Texture2D Icon => _icon;
+#endif
         #endregion
 
 #if UNITY_EDITOR

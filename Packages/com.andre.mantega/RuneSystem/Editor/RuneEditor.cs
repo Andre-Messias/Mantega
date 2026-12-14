@@ -59,6 +59,24 @@ namespace Mantega.RuneSystem.Editor
                 Rect innerRect = new(previewRect.x + 2f, previewRect.y + 2f, previewRect.width - 4f, previewRect.height - 4f);
                 GUI.DrawTexture(innerRect, rune.Texture, ScaleMode.ScaleToFit, alphaBlend: true);
             }
+
+            EditorGUILayout.Space(10);
+
+            if (GUILayout.Button("Edit in Rune Creator", GUILayout.Height(28)))
+            {
+                RuneCreatorWindow.OpenForRune(rune);
+            }
+        }
+
+        /// <summary>
+        /// Renders the rune's texture as its Project window thumbnail.
+        /// </summary>
+        public override Texture2D RenderStaticPreview(string assetPath, Object[] subAssets, int width, int height)
+        {
+            Texture2D icon = RuneIconUtility.ResolveIcon(target as Rune);
+            if (icon == null) return null;
+
+            return RuneIconUtility.CreateStaticPreview(icon, width, height);
         }
 
         /// <summary>
